@@ -26,7 +26,6 @@ ribi::Music::Note::Note(const int i, const std::pair<int,int>& length)
     case 10: m_letter = Letter::A; m_accidental = Accidental::sharp; break;
     case 11: m_letter = Letter::B; m_accidental = Accidental::none ; break;
     default:
-      assert(!"Should not get here");
       throw std::logic_error("Invalid value for note; must be in range [0,12>");
   }
 }

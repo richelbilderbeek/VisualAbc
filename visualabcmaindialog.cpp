@@ -81,6 +81,9 @@ std::vector<std::string> ribi::VisualAbcMainDialog::GetAbcFridayMelody() const
 
 void ribi::VisualAbcMainDialog::ConvertToPng(const std::string& s) const
 {
+  //Remove the images of a previous conversion
+  std::remove(m_png_filename.c_str());
+  std::remove(m_pngs_filename.c_str());
   //Save to file
   {
     std::ofstream f(m_abc_filename.c_str());
@@ -90,7 +93,6 @@ void ribi::VisualAbcMainDialog::ConvertToPng(const std::string& s) const
   {
     const std::string cmd = "abcm2ps " + m_abc_filename;
     const int error = std::system(cmd.c_str());
-    assert(!error);
     if (error) throw std::runtime_error(cmd.c_str());
   }
   //Convert PS file to PNG or PNGs
@@ -100,7 +102,6 @@ void ribi::VisualAbcMainDialog::ConvertToPng(const std::string& s) const
       = "convert -density 250 -trim Out.ps "
       + m_png_filename;
     const int error = std::system(cmd.c_str());
-    assert(!error);
     if (error) throw std::runtime_error(cmd.c_str());
   }
 }
@@ -118,7 +119,6 @@ void ribi::VisualAbcMainDialog::ConvertToMid(const std::string& s) const
       + m_abc_filename
       + " -o " + m_mid_filename;
     const int error = std::system(cmd.c_str());
-    assert(!error);
     if (error) throw std::runtime_error(cmd.c_str());
   }
 }
@@ -130,7 +130,6 @@ void ribi::VisualAbcMainDialog::PlayMid() const
     const std::string cmd = "timidity "
       + m_mid_filename;
     const int error = std::system(cmd.c_str());
-    assert(!error && "timidity not found, type 'sudo apt-get install timidity'");
     if (error) throw std::runtime_error(cmd.c_str());
   }
 }

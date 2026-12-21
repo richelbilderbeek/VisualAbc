@@ -25,13 +25,13 @@ void ribi::CheckPrerequisites::CheckAbc2midi() const
   };
   const int result
     = std::system(cmd.c_str());
+  fileio::FileIo().DeleteFile(s);
   if (result != 0)
   {
     throw std::runtime_error(
       "\'abc2midi\' not present. "
       "Type \'sudo apt-get install abcmidi\' to install");
   }
-  fileio::FileIo().DeleteFile(s);
   assert(!fileio::FileIo().IsRegularFile(s));
 }
 
@@ -44,6 +44,7 @@ void ribi::CheckPrerequisites::CheckAbcm2ps() const
   };
   const int result
     = std::system(cmd.c_str());
+  fileio::FileIo().DeleteFile(s);
   if (result != 0)
   {
     throw std::runtime_error(
@@ -51,7 +52,6 @@ void ribi::CheckPrerequisites::CheckAbcm2ps() const
       "Type \'sudo apt-get install abcm2ps\' to install");
   }
 
-  fileio::FileIo().DeleteFile(s);
   assert(!fileio::FileIo().IsRegularFile(s));
 }
 
@@ -60,10 +60,11 @@ void ribi::CheckPrerequisites::CheckConvert() const
   const std::string s { fileio::FileIo().GetTempFileName() };
   assert(!fileio::FileIo().IsRegularFile(s));
   const std::string cmd {
-    "convert --help > " + s
+    "convert -version > " + s
   };
   const int result
     = std::system(cmd.c_str());
+  fileio::FileIo().DeleteFile(s);
   if (result != 0)
   {
     //FileExists("tmp.txt"))
@@ -71,7 +72,6 @@ void ribi::CheckPrerequisites::CheckConvert() const
       "\'convert\' not present. "
       "Type \'sudo apt-get install imagemagick\' to install");
   }
-  fileio::FileIo().DeleteFile(s);
   assert(!fileio::FileIo().IsRegularFile(s));
 }
 
@@ -84,14 +84,13 @@ void ribi::CheckPrerequisites::CheckPlaysound() const
   };
   const int error
     = std::system(cmd.c_str());
-  if (error || !fileio::FileIo().IsRegularFile(s))
+  fileio::FileIo().DeleteFile(s);
+  if (error)
   {
-    assert(error);
     throw std::runtime_error(
       "\'timidity\' not present. "
       "Type \'sudo apt-get install timidity\' to install");
   }
-  fileio::FileIo().DeleteFile(s);
 
   assert(!fileio::FileIo().IsRegularFile(s));
 }

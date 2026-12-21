@@ -1,5 +1,6 @@
 #include <fstream>
 #include <iostream>
+#include <stdexcept>
 
 
 
@@ -54,22 +55,40 @@ ribi::QtVisualAbcMainDialog::~QtVisualAbcMainDialog() noexcept
 
 void ribi::QtVisualAbcMainDialog::on_button_convert_clicked()
 {
-  VisualAbcMainDialog().ConvertToPng(ui->edit_text->toPlainText().toStdString());
+  try
+  {
+    VisualAbcMainDialog().ConvertToPng(ui->edit_text->toPlainText().toStdString());
+  }
+  catch (const std::runtime_error& e)
+  {
+    this->setWindowTitle(QString("Visual ABC: cannot convert: ") + e.what());
+    return;
+  }
+  this->setWindowTitle("Visual ABC");
   if (ribi::fileio::FileIo().IsRegularFile(VisualAbcMainDialog().m_png_filename))
   {
     ui->label_sheet->setPixmap(QPixmap(VisualAbcMainDialog().m_png_filename.c_str()));
   }
   else
   {
-    assert(ribi::fileio::FileIo().IsRegularFile(VisualAbcMainDialog().m_pngs_filename));
+    //A sheet with multiple pages: show the first page
     ui->label_sheet->setPixmap(QPixmap(VisualAbcMainDialog().m_pngs_filename.c_str()));
   }
 }
 
 void ribi::QtVisualAbcMainDialog::on_button_play_clicked()
 {
-  VisualAbcMainDialog().ConvertToMid(ui->edit_text->toPlainText().toStdString());
-  VisualAbcMainDialog().PlayMid();
+  try
+  {
+    VisualAbcMainDialog().ConvertToMid(ui->edit_text->toPlainText().toStdString());
+    VisualAbcMainDialog().PlayMid();
+  }
+  catch (const std::runtime_error& e)
+  {
+    this->setWindowTitle(QString("Visual ABC: cannot play: ") + e.what());
+    return;
+  }
+  this->setWindowTitle("Visual ABC");
 }
 
 void ribi::QtVisualAbcMainDialog::resizeEvent(QResizeEvent *)
@@ -89,8 +108,9 @@ void ribi::QtVisualAbcMainDialog::resizeEvent(QResizeEvent *)
 void ribi::QtVisualAbcMainDialog::on_label_save_clicked()
 {
   const std::string filename
-    = QFileDialog::getOpenFileName(this,
+    = QFileDialog::getSaveFileName(this,
      "Save your ABC file","", "ABC notation file (*.abc)").toStdString();
+  if (filename.empty()) return;
   std::ofstream file(filename.c_str());
   file << ui->edit_text->toPlainText().toStdString();
 }
